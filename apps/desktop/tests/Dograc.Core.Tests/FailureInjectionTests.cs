@@ -462,6 +462,48 @@ public sealed class FailureInjectionTests
         Assert.DoesNotContain("dograc-install-current", options.UserDataDirectory);
     }
 
+    // Extra: AdaptiveLayoutCalculator returns Compact / Standard / Comfortable breakpoints accurately
+    [Fact]
+    public void AdaptiveLayoutCalculator_ResolvesBreakpointsFromDipWidth()
+    {
+        var compact = AdaptiveLayoutCalculator.Calculate(1180);
+        var standard = AdaptiveLayoutCalculator.Calculate(1440);
+        var comfortable = AdaptiveLayoutCalculator.Calculate(1920);
+
+        Assert.Equal(LayoutDensityMode.Compact, compact.Mode);
+        Assert.Equal(220, compact.DefaultSidebarWidth);
+        Assert.Equal(280, compact.DefaultContextPanelWidth);
+        Assert.Equal(8, compact.OuterHorizontalPadding);
+        Assert.Equal(4, compact.PanelGap);
+        Assert.Equal(24, compact.PagePadding);
+
+        Assert.Equal(LayoutDensityMode.Standard, standard.Mode);
+        Assert.Equal(260, standard.DefaultSidebarWidth);
+        Assert.Equal(344, standard.DefaultContextPanelWidth);
+        Assert.Equal(12, standard.OuterHorizontalPadding);
+        Assert.Equal(8, standard.PanelGap);
+        Assert.Equal(760, standard.ChatMaxWidth);
+
+        Assert.Equal(LayoutDensityMode.Comfortable, comfortable.Mode);
+        Assert.Equal(280, comfortable.DefaultSidebarWidth);
+        Assert.Equal(368, comfortable.DefaultContextPanelWidth);
+        Assert.Equal(16, comfortable.OuterHorizontalPadding);
+        Assert.Equal(12, comfortable.OuterVerticalPadding);
+        Assert.Equal(40, comfortable.PagePadding);
+        Assert.Equal(800, comfortable.ChatMaxWidth);
+    }
+
+    // Extra: ChatEmptyStateResolver distinguishes all 5 actionable empty states
+    [Fact]
+    public void ChatEmptyStateResolver_DistinguishesServiceWorkspaceDocumentAndReadyStates()
+    {
+        Assert.Equal(ChatEmptyStateKind.ServiceUnavailable, ChatEmptyStateResolver.Resolve(false, false, 0, 0));
+        Assert.Equal(ChatEmptyStateKind.NoWorkspace, ChatEmptyStateResolver.Resolve(true, false, 0, 0));
+        Assert.Equal(ChatEmptyStateKind.NoDocuments, ChatEmptyStateResolver.Resolve(true, true, 0, 0));
+        Assert.Equal(ChatEmptyStateKind.DocumentsNotIndexed, ChatEmptyStateResolver.Resolve(true, true, 3, 0));
+        Assert.Equal(ChatEmptyStateKind.ReadyNoMessages, ChatEmptyStateResolver.Resolve(true, true, 3, 2));
+    }
+
     // Extra: Sensitive data sanitizer masks tokens, keys, emails, and prompt blocks
     [Fact]
     public void SensitiveDataSanitizer_MasksSecretsAndPromptContent()

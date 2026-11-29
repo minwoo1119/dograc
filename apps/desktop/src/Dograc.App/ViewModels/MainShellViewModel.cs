@@ -85,8 +85,36 @@ public sealed partial class MainShellViewModel : ObservableObject
 
     private bool _isSyncingContext;
     private bool _hasLoadedInitialWorkspaces;
+    private bool _hasUserResizedSidebar;
+    private bool _hasUserResizedContext;
     private double _savedSidebarPixels = 260;
     private double _savedContextPixels = 344;
+    private double _panelGapPixels = 8;
+    private AdaptiveLayoutSpec _layoutSpec = AdaptiveLayoutCalculator.Calculate(1440);
+
+    [ObservableProperty]
+    private LayoutDensityMode _densityMode = LayoutDensityMode.Standard;
+
+    [ObservableProperty]
+    private Thickness _outerWorkspacePadding = new(12, 8, 12, 8);
+
+    [ObservableProperty]
+    private Thickness _pageContentPadding = new(32);
+
+    [ObservableProperty]
+    private double _chatMaxWidth = 760;
+
+    [ObservableProperty]
+    private Thickness _chatThreadMargin = new(28, 28, 28, 24);
+
+    [ObservableProperty]
+    private Thickness _chatComposerOuterPadding = new(28, 8, 28, 24);
+
+    [ObservableProperty]
+    private Thickness _composerInnerPadding = new(20, 16, 16, 14);
+
+    [ObservableProperty]
+    private double _composerMinHeight = 112;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsChatPage))]
@@ -249,6 +277,18 @@ public sealed partial class MainShellViewModel : ObservableObject
             SetContextPanelVisible(true);
         });
 
+        chatViewModel.CreateWorkspaceRequested += (_, _) => RunOnUiThread(() =>
+        {
+            NewWorkspaceDialogRequested?.Invoke(this, EventArgs.Empty);
+        });
+
+        chatViewModel.OpenSetupWizardRequested += (_, _) => RunOnUiThread(RequestSetupWizard);
+
+        chatViewModel.OpenDocumentsPageRequested += (_, _) => RunOnUiThread(() =>
+        {
+            _navigationService.NavigateTo(NavigationPage.Documents);
+        });
+
         evidenceViewModel.PreviewRequested += (_, previewReq) => RunOnUiThread(() =>
         {
             SelectedContextTab = ContextPanelTab.Preview;
@@ -377,13 +417,18 @@ public sealed partial class MainShellViewModel : ObservableObject
         {
             if (IsSidebarVisible && value.IsAbsolute && value.Value >= 180 && value.Value <= 420)
             {
+                if (Math.Abs(_savedSidebarPixels - value.Value) > 0.5)
+                {
+                    _hasUserResizedSidebar = true;
+                }
+
                 _savedSidebarPixels = value.Value;
                 OnPropertyChanged();
             }
         }
     }
 
-    public GridLength SidebarSplitterWidth => IsSidebarVisible ? new GridLength(1) : new GridLength(0);
+    public GridLength SidebarSplitterWidth => IsSidebarVisible ? new GridLength(_panelGapPixels) : new GridLength(0);
 
     public GridLength ContextColumnWidth
     {
@@ -392,13 +437,64 @@ public sealed partial class MainShellViewModel : ObservableObject
         {
             if (IsContextPanelVisible && value.IsAbsolute && value.Value >= 260 && value.Value <= 560)
             {
+                if (Math.Abs(_savedContextPixels - value.Value) > 0.5)
+                {
+                    _hasUserResizedContext = true;
+                }
+
                 _savedContextPixels = value.Value;
                 OnPropertyChanged();
             }
         }
     }
 
-    public GridLength ContextSplitterWidth => IsContextPanelVisible ? new GridLength(1) : new GridLength(0);
+    public GridLength ContextSplitterWidth => IsContextPanelVisible ? new GridLength(_panelGapPixels) : new GridLength(0);
+
+    /// <summary>
+    /// Updates adaptive spacing, padding, and default panel widths from DPI-aware logical DIP window width
+    /// without resetting user-customized GridSplitter widths.
+    /// </summary>
+    public void UpdateAdaptiveLayout(double windowDipWidth)
+    {
+        if (windowDipWidth <= 0 || double.IsNaN(windowDipWidth))
+        {
+            return;
+        }
+
+        var spec = AdaptiveLayoutCalculator.Calculate(windowDipWidth);
+        if (spec == _layoutSpec)
+        {
+            return;
+        }
+
+        _layoutSpec = spec;
+        DensityMode = spec.Mode;
+        OuterWorkspacePadding = new Thickness(spec.OuterHorizontalPadding, spec.OuterVerticalPadding, spec.OuterHorizontalPadding, spec.OuterVerticalPadding);
+        PageContentPadding = new Thickness(spec.PagePadding, Math.Max(24, spec.PagePadding - 4), spec.PagePadding, spec.PagePadding + 4);
+        ChatMaxWidth = spec.ChatMaxWidth;
+        ChatThreadMargin = new Thickness(spec.ChatHorizontalPadding, 28, spec.ChatHorizontalPadding, 24);
+        ChatComposerOuterPadding = new Thickness(spec.ChatHorizontalPadding, 8, spec.ChatHorizontalPadding, spec.Mode == LayoutDensityMode.Compact ? 16 : 24);
+        ComposerInnerPadding = spec.Mode == LayoutDensityMode.Compact
+            ? new Thickness(14, 12, 12, 10)
+            : new Thickness(20, 16, 16, 14);
+        ComposerMinHeight = spec.ComposerMinHeight;
+        _panelGapPixels = spec.PanelGap;
+
+        if (!_hasUserResizedSidebar)
+        {
+            _savedSidebarPixels = spec.DefaultSidebarWidth;
+            OnPropertyChanged(nameof(SidebarColumnWidth));
+        }
+
+        if (!_hasUserResizedContext)
+        {
+            _savedContextPixels = spec.DefaultContextPanelWidth;
+            OnPropertyChanged(nameof(ContextColumnWidth));
+        }
+
+        OnPropertyChanged(nameof(SidebarSplitterWidth));
+        OnPropertyChanged(nameof(ContextSplitterWidth));
+    }
 
     public string AppVersionLabel => $"dograc Desktop · v{_updateService.CurrentVersion}";
     public string ShortVersionLabel => $"v{_updateService.CurrentVersion}";

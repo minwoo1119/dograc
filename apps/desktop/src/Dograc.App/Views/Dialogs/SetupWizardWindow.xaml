@@ -17,7 +17,7 @@
             BorderBrush="{DynamicResource Brush.Border}"
             BorderThickness="1"
             CornerRadius="12"
-            Padding="24"
+            Padding="{StaticResource Padding.Dialog}"
             Margin="12">
         <Border.Effect>
             <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.16" Color="#000000" />
@@ -97,17 +97,17 @@
                 </Button>
             </Grid>
 
-            <!-- Detailed Diagnostic Checklist (Required vs Optional clearly separated) -->
-            <ScrollViewer Grid.Row="1" MaxHeight="480" VerticalScrollBarVisibility="Auto" Margin="0,16,0,0">
+            <!-- Detailed Diagnostic Checklist (Required vs Optional, 20 DIP section gap, clean path wrapping) -->
+            <ScrollViewer Grid.Row="1" MaxHeight="480" VerticalScrollBarVisibility="Auto" Margin="0,20,0,0">
                 <StackPanel>
                     <TextBlock Text="필수 구성 요소 (앱 실행에 반드시 필요)"
                                Style="{StaticResource Text.SidebarLabel}"
-                               Margin="4,0,0,8" />
-                    <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Margin="0,0,0,18">
+                               Margin="4,0,0,10" />
+                    <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Margin="0,0,0,22">
                         <ItemsControl ItemsSource="{Binding RequiredItems}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="4,12">
+                                    <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="4,14">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="22" />

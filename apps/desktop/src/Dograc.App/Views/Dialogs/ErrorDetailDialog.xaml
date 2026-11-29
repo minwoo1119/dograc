@@ -17,7 +17,7 @@
             BorderBrush="{DynamicResource Brush.Border}"
             BorderThickness="1"
             CornerRadius="12"
-            Padding="24"
+            Padding="{StaticResource Padding.Dialog}"
             Margin="12">
         <Border.Effect>
             <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.16" Color="#000000" />
@@ -71,32 +71,32 @@
                 </Button>
             </Grid>
 
-            <!-- Structured Fields -->
+            <!-- Structured Fields (20 DIP section gap) -->
             <Border BorderBrush="{DynamicResource Brush.Border}"
                     BorderThickness="0,1,0,1"
-                    Margin="0,16,0,0"
-                    Padding="0,14">
+                    Margin="0,20,0,0"
+                    Padding="0,18">
                 <StackPanel>
                     <TextBlock x:Name="CauseLabelText" Style="{StaticResource Text.SidebarLabel}" />
-                    <TextBlock x:Name="CauseText" FontSize="13" TextWrapping="Wrap" Margin="0,3,0,12" />
+                    <TextBlock x:Name="CauseText" FontSize="13" LineHeight="20" TextWrapping="Wrap" Margin="0,6,0,16" />
 
                     <TextBlock Text="영향 범위" Style="{StaticResource Text.SidebarLabel}" />
-                    <TextBlock x:Name="ImpactText" FontSize="13" TextWrapping="Wrap" Margin="0,3,0,12" />
+                    <TextBlock x:Name="ImpactText" FontSize="13" LineHeight="20" TextWrapping="Wrap" Margin="0,6,0,16" />
 
                     <TextBlock Text="해결 방법" Style="{StaticResource Text.SidebarLabel}" />
-                    <TextBlock x:Name="ResolutionText" FontSize="13" FontWeight="Medium" TextWrapping="Wrap" Margin="0,3,0,0" />
+                    <TextBlock x:Name="ResolutionText" FontSize="13" LineHeight="20" FontWeight="Medium" TextWrapping="Wrap" Margin="0,6,0,0" />
                 </StackPanel>
             </Border>
 
-            <!-- Technical Details -->
+            <!-- Technical Details (16 DIP padding) -->
             <TextBlock Text="기술 진단 정보 (개발자 참고용 · 민감 정보 자동 마스킹)"
                        Style="{StaticResource Text.SidebarLabel}"
-                       Margin="0,14,0,6" />
+                       Margin="0,20,0,8" />
             <Border Background="{DynamicResource Brush.Side}"
                     BorderBrush="{DynamicResource Brush.Border}"
                     BorderThickness="1"
                     CornerRadius="8"
-                    Padding="12,10"
+                    Padding="{StaticResource Padding.DiagnosticDetails}"
                     MaxHeight="170">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <TextBox x:Name="TechnicalBox"

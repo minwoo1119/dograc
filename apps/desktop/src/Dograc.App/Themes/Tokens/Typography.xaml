@@ -13,12 +13,12 @@
     <sys:Double x:Key="FontSize.TitleM">18</sys:Double>
     <sys:Double x:Key="FontSize.ChatHeading3">16</sys:Double>
     <sys:Double x:Key="FontSize.ChatBody">15</sys:Double>
-    <sys:Double x:Key="FontSize.ChatLineHeight">25</sys:Double>
+    <sys:Double x:Key="FontSize.ChatLineHeight">27</sys:Double>
     <sys:Double x:Key="FontSize.TitleS">14</sys:Double>
     <sys:Double x:Key="FontSize.BodyL">14</sys:Double>
     <sys:Double x:Key="FontSize.BodyM">13</sys:Double>
-    <sys:Double x:Key="FontSize.EvidenceBody">13</sys:Double>
-    <sys:Double x:Key="FontSize.EvidenceLineHeight">21</sys:Double>
+    <sys:Double x:Key="FontSize.EvidenceBody">13.5</sys:Double>
+    <sys:Double x:Key="FontSize.EvidenceLineHeight">23</sys:Double>
     <sys:Double x:Key="FontSize.Caption">12</sys:Double>
     <sys:Double x:Key="FontSize.Metadata">11</sys:Double>
     <sys:Double x:Key="FontSize.Micro">11</sys:Double>

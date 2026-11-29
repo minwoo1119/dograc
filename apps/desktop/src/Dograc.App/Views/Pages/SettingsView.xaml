@@ -4,36 +4,38 @@
              xmlns:theme="clr-namespace:Dograc.Core.Theme;assembly=Dograc.Core"
              Background="{DynamicResource Brush.Canvas}">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Grid MaxWidth="860" HorizontalAlignment="Stretch" Margin="36,28,36,40">
+        <Grid MaxWidth="{StaticResource Shell.SettingsMaxWidth}"
+              HorizontalAlignment="Stretch"
+              Margin="{Binding DataContext.PageContentPadding, RelativeSource={RelativeSource AncestorType=Window}}">
             <StackPanel HorizontalAlignment="Stretch">
             <!-- Section Header -->
             <Border BorderBrush="{DynamicResource Brush.Border}"
                     BorderThickness="0,0,0,1"
-                    Padding="0,0,0,18">
+                    Padding="0,0,0,20">
                 <StackPanel>
                     <TextBlock Text="{Binding PageTitle}" Style="{StaticResource Text.PageTitle}" />
                     <TextBlock Text="{Binding PageDescription}"
                                Style="{StaticResource Text.Caption}"
                                FontSize="13"
-                               Margin="0,6,0,0" />
+                               Margin="0,8,0,0" />
                 </StackPanel>
             </Border>
 
-            <!-- APPEARANCE SECTION (3 Visual Mini-Preview Theme Cards) -->
+            <!-- APPEARANCE SECTION (32 DIP section top, 20 DIP theme card gap) -->
             <StackPanel Visibility="{Binding IsAppearanceSection, Converter={StaticResource BoolToVisibility}}"
-                        Margin="0,24,0,0">
+                        Margin="0,32,0,0">
                 <TextBlock Text="테마" Style="{StaticResource Text.SectionTitle}" />
                 <TextBlock Text="작업 환경에 맞는 색상 테마를 선택합니다. 변경 즉시 모든 화면에 반영됩니다."
                            Style="{StaticResource Text.Caption}"
                            FontSize="13"
-                           Margin="0,4,0,18" />
+                           Margin="0,8,0,20" />
 
                 <WrapPanel>
                     <!-- System Theme Card -->
                     <Button Command="{Binding SetThemeCommand}"
                             CommandParameter="{x:Static theme:AppThemeMode.System}"
                             Width="168"
-                            Margin="0,0,16,16"
+                            Margin="0,0,20,20"
                             Cursor="Hand"
                             FocusVisualStyle="{StaticResource FocusVisual.Accent}">
                         <Button.Template>
@@ -109,7 +111,7 @@
                     <Button Command="{Binding SetThemeCommand}"
                             CommandParameter="{x:Static theme:AppThemeMode.Light}"
                             Width="168"
-                            Margin="0,0,16,16"
+                            Margin="0,0,20,20"
                             Cursor="Hand"
                             FocusVisualStyle="{StaticResource FocusVisual.Accent}">
                         <Button.Template>
@@ -221,14 +223,14 @@
                 </WrapPanel>
             </StackPanel>
 
-            <!-- GENERAL SECTION -->
+            <!-- GENERAL SECTION (32 DIP top, 20 DIP row vertical padding) -->
             <StackPanel Visibility="{Binding IsGeneralSection, Converter={StaticResource BoolToVisibility}}"
-                        Margin="0,24,0,0">
+                        Margin="0,32,0,0">
                 <TextBlock Text="일반 동작" Style="{StaticResource Text.SectionTitle}" />
                 <Border BorderBrush="{DynamicResource Brush.Border}"
                         BorderThickness="0,1,0,1"
-                        Margin="0,14,0,0"
-                        Padding="0,16">
+                        Margin="0,16,0,0"
+                        Padding="0,20">
                     <CheckBox IsChecked="{Binding StopManagedServicesOnExit}"
                               Content="앱 종료 시 dograc이 직접 실행한(Managed) 백엔드 서비스 자동 중지" />
                 </Border>
@@ -236,13 +238,13 @@
 
             <!-- LOCAL ENVIRONMENT SECTION -->
             <StackPanel Visibility="{Binding IsLocalEnvSection, Converter={StaticResource BoolToVisibility}}"
-                        Margin="0,24,0,0">
+                        Margin="0,32,0,0">
                 <TextBlock Text="로컬 실행 환경" Style="{StaticResource Text.SectionTitle}" />
                 <Border BorderBrush="{DynamicResource Brush.Border}"
                         BorderThickness="0,1,0,0"
-                        Margin="0,14,0,0">
+                        Margin="0,16,0,0">
                     <StackPanel>
-                        <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="0,14">
+                        <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="0,20">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="180" />
@@ -252,7 +254,7 @@
                                 <TextBlock Grid.Column="1" Text="{Binding ApiBaseUrl}" FontFamily="{StaticResource Font.Mono}" FontSize="12.5" Foreground="{DynamicResource Brush.TextPrimary}" />
                             </Grid>
                         </Border>
-                        <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="0,14">
+                        <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="0,20">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="180" />
@@ -262,7 +264,7 @@
                                 <TextBlock Grid.Column="1" Text="{Binding ProjectRoot}" FontFamily="{StaticResource Font.Mono}" FontSize="12.5" Foreground="{DynamicResource Brush.TextPrimary}" TextWrapping="Wrap" />
                             </Grid>
                         </Border>
-                        <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="0,14">
+                        <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="0,20">
                             <CheckBox IsChecked="{Binding StopManagedServicesOnExit}"
                                       Content="종료 시 앱 관리 서비스(Managed) 정리 (외부 실행 Docker/Ollama는 유지)" />
                         </Border>
@@ -272,12 +274,12 @@
 
             <!-- UPDATES SECTION -->
             <StackPanel Visibility="{Binding IsUpdatesSection, Converter={StaticResource BoolToVisibility}}"
-                        Margin="0,24,0,0">
+                        Margin="0,32,0,0">
                 <TextBlock Text="애플리케이션 업데이트" Style="{StaticResource Text.SectionTitle}" />
                 <Border BorderBrush="{DynamicResource Brush.Border}"
                         BorderThickness="0,1,0,1"
-                        Margin="0,14,0,0"
-                        Padding="0,18">
+                        Margin="0,16,0,0"
+                        Padding="0,20">
                     <StackPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>

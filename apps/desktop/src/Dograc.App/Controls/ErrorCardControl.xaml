@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:err="clr-namespace:Dograc.Core.Errors;assembly=Dograc.Core"
              x:Name="Root">
-    <Border CornerRadius="8" BorderThickness="1" Padding="16,14">
+    <Border CornerRadius="8" BorderThickness="1" Padding="{StaticResource Padding.Card}">
         <Border.Style>
             <Style TargetType="Border">
                 <Setter Property="Background" Value="{DynamicResource Brush.DangerSubtle}" />
@@ -105,10 +105,10 @@
 
                     <TextBlock Text="{Binding Error.Description, ElementName=Root}"
                                FontSize="12.5"
-                               LineHeight="19"
+                               LineHeight="20"
                                Foreground="{DynamicResource Brush.TextPrimary}"
                                TextWrapping="Wrap"
-                               Margin="0,5,0,0" />
+                               Margin="0,8,0,0" />
                 </StackPanel>
 
                 <Button Grid.Column="3"
@@ -145,8 +145,8 @@
                     <Run Text="{Binding Error.Resolution, ElementName=Root, Mode=OneWay}" />
                 </TextBlock>
 
-                <!-- Recovery Actions + Technical Details Toggle -->
-                <Grid Margin="0,12,0,0">
+                <!-- Recovery Actions + Technical Details Toggle (16 DIP top gap, 10 DIP button gap) -->
+                <Grid Margin="0,16,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -162,10 +162,10 @@
                             <DataTemplate>
                                 <Button Content="{Binding Label}"
                                         ToolTip="{Binding Tooltip}"
-                                        Height="30"
-                                        Padding="11,0"
+                                        Height="32"
+                                        Padding="12,0"
                                         FontSize="12"
-                                        Margin="0,0,6,4"
+                                        Margin="0,0,10,4"
                                         Command="{Binding ActionCommand, ElementName=Root}"
                                         CommandParameter="{Binding}">
                                     <Button.Style>
@@ -205,14 +205,14 @@
                     </ToggleButton>
                 </Grid>
 
-                <!-- Collapsible Diagnostic Details (height-clamped so small windows stay usable) -->
+                <!-- Collapsible Diagnostic Details (16 DIP padding, height-clamped) -->
                 <Border Visibility="{Binding IsChecked, ElementName=DetailsToggle, Converter={StaticResource BoolToVisibility}}"
                         Background="{DynamicResource Brush.Canvas}"
                         BorderBrush="{DynamicResource Brush.Border}"
                         BorderThickness="1"
                         CornerRadius="6"
-                        Padding="10,8"
-                        Margin="0,8,0,0">
+                        Padding="{StaticResource Padding.DiagnosticDetails}"
+                        Margin="0,12,0,0">
                     <ScrollViewer MaxHeight="130"
                                   VerticalScrollBarVisibility="Auto"
                                   HorizontalScrollBarVisibility="Disabled">
