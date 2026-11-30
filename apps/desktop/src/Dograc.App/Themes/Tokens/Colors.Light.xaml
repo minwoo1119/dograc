@@ -4,6 +4,8 @@
     <Color x:Key="Color.Canvas">#FFFFFF</Color>
     <Color x:Key="Color.Side">#F5F6F8</Color>
     <Color x:Key="Color.Rail">#F0F1F4</Color>
+    <Color x:Key="Color.Shell">#ECEEF3</Color>
+    <Color x:Key="Color.PanelBorder">#E3E6EC</Color>
     <Color x:Key="Color.SurfaceTone">#F0F1F4</Color>
     <Color x:Key="Color.Hover">#E9EBEF</Color>
     <Color x:Key="Color.Pressed">#E0E3E9</Color>
@@ -38,6 +40,8 @@
     <SolidColorBrush x:Key="Brush.Canvas" Color="{StaticResource Color.Canvas}" />
     <SolidColorBrush x:Key="Brush.Side" Color="{StaticResource Color.Side}" />
     <SolidColorBrush x:Key="Brush.Rail" Color="{StaticResource Color.Rail}" />
+    <SolidColorBrush x:Key="Brush.ShellBg" Color="{StaticResource Color.Shell}" />
+    <SolidColorBrush x:Key="Brush.PanelBorder" Color="{StaticResource Color.PanelBorder}" />
     <SolidColorBrush x:Key="Brush.Surface" Color="{StaticResource Color.Canvas}" />
     <SolidColorBrush x:Key="Brush.SurfaceTone" Color="{StaticResource Color.SurfaceTone}" />
     <SolidColorBrush x:Key="Brush.SurfaceSubtle" Color="{StaticResource Color.Side}" />

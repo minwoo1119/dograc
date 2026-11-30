@@ -4,15 +4,17 @@
              xmlns:controls="clr-namespace:Dograc.App.Controls"
              Background="{DynamicResource Brush.Canvas}">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="1200" HorizontalAlignment="Stretch" Margin="32,28,32,40">
+        <StackPanel MaxWidth="{StaticResource Shell.PageMaxWidth}"
+                    HorizontalAlignment="Stretch"
+                    Margin="{Binding DataContext.PageContentPadding, RelativeSource={RelativeSource AncestorType=Window}}">
             <FrameworkElement x:Name="ModelsPageProxy" Visibility="Collapsed" />
 
-            <!-- Page Header -->
+            <!-- Page Header (8 DIP title-desc gap) -->
             <TextBlock Text="Models" Style="{StaticResource Text.PageTitle}" />
             <TextBlock Text="로컬 Ollama 서버 연결 상태와 실행 가능한 LLM 모델을 관리합니다."
                        Style="{StaticResource Text.Caption}"
                        FontSize="13"
-                       Margin="0,6,0,0" />
+                       Margin="0,8,0,0" />
 
             <!-- Connection vs Model Runnability Summary Row -->
             <Border BorderBrush="{DynamicResource Brush.Border}"
@@ -110,8 +112,8 @@
                                        DismissCommand="{Binding DismissErrorCommand}"
                                        Margin="0,16,0,0" />
 
-            <!-- SECTION 1: 설치된 모델 -->
-            <TextBlock Text="설치된 모델" Style="{StaticResource Text.SectionTitle}" Margin="0,26,0,12" />
+            <!-- SECTION 1: 설치된 모델 (36 DIP section gap, 16 DIP title bottom, 76 DIP row height) -->
+            <TextBlock Text="설치된 모델" Style="{StaticResource Text.SectionTitle}" Margin="0,36,0,16" />
 
             <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0">
                 <StackPanel>
@@ -119,14 +121,15 @@
                                Text="감지된 로컬 모델이 없습니다. 상단 [연결 테스트 / 새로고침]을 누르거나 아래 추천 모델을 다운로드하세요."
                                FontSize="13"
                                Foreground="{DynamicResource Brush.TextMuted}"
-                               Margin="8,16,8,16" />
+                               Margin="14,20,14,20" />
 
                     <ItemsControl ItemsSource="{Binding InstalledModels}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border BorderBrush="{DynamicResource Brush.Border}"
                                         BorderThickness="0,0,0,1"
-                                        Padding="8,14">
+                                        MinHeight="76"
+                                        Padding="14,16">
                                     <Border.Style>
                                         <Style TargetType="Border">
                                             <Setter Property="Background" Value="Transparent" />
@@ -152,7 +155,7 @@
                                             <TextBlock Text="{Binding MetaLabel}"
                                                        FontSize="12"
                                                        Foreground="{DynamicResource Brush.TextMuted}"
-                                                       Margin="0,3,0,0" />
+                                                       Margin="0,6,0,0" />
                                         </StackPanel>
 
                                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -184,36 +187,36 @@
                 </StackPanel>
             </Border>
 
-            <!-- SECTION 2: 연결 설정 -->
+            <!-- SECTION 2: 연결 설정 (36 DIP section gap, 8 DIP label gap, 16 DIP control gap) -->
             <Border BorderBrush="{DynamicResource Brush.Border}"
                     BorderThickness="0,1,0,0"
-                    Margin="0,32,0,0"
-                    Padding="0,24,0,0">
+                    Margin="0,36,0,0"
+                    Padding="0,32,0,0">
                 <StackPanel>
                     <TextBlock Text="연결 설정" Style="{StaticResource Text.SectionTitle}" />
                     <TextBlock Text="로컬 Ollama API 엔드포인트와 기본 생성 모델을 지정합니다."
                                Style="{StaticResource Text.Caption}"
-                               Margin="0,4,0,14" />
+                               Margin="0,8,0,18" />
 
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="340" />
-                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="16" />
                             <ColumnDefinition Width="220" />
-                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="16" />
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="Ollama Endpoint URL" Style="{StaticResource Text.SidebarLabel}" Margin="0,0,0,6" />
+                            <TextBlock Text="Ollama Endpoint URL" Style="{StaticResource Text.SidebarLabel}" Margin="0,0,0,8" />
                             <TextBox Style="{StaticResource Input.Hairline}"
                                      Tag="http://localhost:11434"
                                      Text="{Binding OllamaEndpointUrl, UpdateSourceTrigger=PropertyChanged}" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="2">
-                            <TextBlock Text="기본 모델명" Style="{StaticResource Text.SidebarLabel}" Margin="0,0,0,6" />
+                            <TextBlock Text="기본 모델명" Style="{StaticResource Text.SidebarLabel}" Margin="0,0,0,8" />
                             <TextBox Style="{StaticResource Input.Hairline}"
                                      Tag="qwen2.5:7b"
                                      Text="{Binding SelectedModelName, UpdateSourceTrigger=PropertyChanged}" />
@@ -255,13 +258,13 @@
                 </StackPanel>
             </Border>
 
-            <!-- SECTION 3: 추천 모델 (앱 내부 다운로드 + 명령어 복사) -->
+            <!-- SECTION 3: 추천 모델 (36 DIP section gap, 16 DIP title bottom, 76 DIP row height) -->
             <Border BorderBrush="{DynamicResource Brush.Border}"
                     BorderThickness="0,1,0,0"
-                    Margin="0,32,0,0"
-                    Padding="0,24,0,0">
+                    Margin="0,36,0,0"
+                    Padding="0,32,0,0">
                 <StackPanel>
-                    <Grid Margin="0,0,0,12">
+                    <Grid Margin="0,0,0,16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
@@ -281,7 +284,8 @@
                                 <DataTemplate>
                                     <Border BorderBrush="{DynamicResource Brush.Border}"
                                             BorderThickness="0,0,0,1"
-                                            Padding="8,14">
+                                            MinHeight="76"
+                                            Padding="14,16">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />

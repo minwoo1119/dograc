@@ -18,12 +18,12 @@
         WindowStyle="None"
         AllowsTransparency="False"
         ResizeMode="CanResize"
-        Background="{DynamicResource Brush.Canvas}"
+        Background="{DynamicResource Brush.ShellBg}"
         Foreground="{DynamicResource Brush.TextPrimary}"
         FontFamily="{StaticResource Font.Primary}">
 
     <shell:WindowChrome.WindowChrome>
-        <shell:WindowChrome CaptionHeight="44"
+        <shell:WindowChrome CaptionHeight="46"
                             ResizeBorderThickness="6"
                             GlassFrameThickness="1"
                             CornerRadius="0"
@@ -55,10 +55,10 @@
             <pages:SettingsView />
         </DataTemplate>
 
-        <!-- Window Caption Button Style -->
+        <!-- Window Caption Button Style (native hit-test preserved, 40x46 DIP) -->
         <Style x:Key="Button.WindowCaption" TargetType="Button">
-            <Setter Property="Width" Value="38" />
-            <Setter Property="Height" Value="44" />
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="46" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
             <Setter Property="BorderThickness" Value="0" />
@@ -102,14 +102,46 @@
             </Setter>
         </Style>
 
-        <!-- Context Panel Underline Tab Style -->
+        <!-- Integrated Gap GridSplitter Style (8 DIP hit area, subtle hover pill) -->
+        <Style x:Key="Splitter.PanelGap" TargetType="GridSplitter">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="SizeWE" />
+            <Setter Property="ResizeDirection" Value="Columns" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="GridSplitter">
+                        <Grid Background="Transparent">
+                            <Border x:Name="GripPill"
+                                    Width="2"
+                                    Height="48"
+                                    CornerRadius="1"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Background="Transparent" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="GripPill" Property="Background" Value="{DynamicResource Brush.BorderStrong}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="GripPill" Property="Background" Value="{DynamicResource Brush.Accent}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Context Panel Underline Tab Style (48 DIP height, 20 DIP tab spacing) -->
         <Style x:Key="Button.ContextUnderlineTab" TargetType="Button">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="FontWeight" Value="Medium" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Height" Value="44" />
+            <Setter Property="Height" Value="48" />
             <Setter Property="Padding" Value="2,0" />
             <Setter Property="Margin" Value="0,0,20,0" />
             <Setter Property="Cursor" Value="Hand" />
@@ -141,19 +173,21 @@
         </Style>
     </Window.Resources>
 
-    <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+    <Border x:Name="RootWindowBorder"
+            Background="{DynamicResource Brush.ShellBg}"
+            BorderBrush="{DynamicResource Brush.Border}"
+            BorderThickness="1">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="44" />
+                <RowDefinition Height="46" />
                 <RowDefinition Height="*" />
-                <RowDefinition Height="24" />
+                <RowDefinition Height="28" />
             </Grid.RowDefinitions>
 
-            <!-- 1. TOP TITLE BAR (44 DIP, Brush.Side) -->
+            <!-- 1. TOP TITLE BAR (46 DIP, seamless ShellBg) -->
             <Border Grid.Row="0"
-                    Background="{DynamicResource Brush.Side}"
-                    BorderBrush="{DynamicResource Brush.Border}"
-                    BorderThickness="0,0,0,1">
+                    Background="{DynamicResource Brush.ShellBg}"
+                    BorderThickness="0">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -161,15 +195,15 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <!-- Brand Mark -->
+                    <!-- Brand Mark (16 DIP left padding, 24 DIP logo, 10 DIP gap) -->
                     <StackPanel Grid.Column="0"
                                 Orientation="Horizontal"
                                 VerticalAlignment="Center"
-                                Margin="14,0,0,0">
+                                Margin="16,0,0,0">
                         <Image Source="pack://application:,,,/dograc;component/Assets/dograc.png"
                                Width="24" Height="24"
                                RenderOptions.BitmapScalingMode="HighQuality"
-                               Margin="0,0,8,0" />
+                               Margin="0,0,10,0" />
                         <TextBlock Text="dograc"
                                    FontSize="15.5"
                                    FontWeight="SemiBold"
@@ -177,16 +211,16 @@
                                    VerticalAlignment="Center" />
                     </StackPanel>
 
-                    <!-- Centered Command Search Trigger (Ctrl+K, responsive width) -->
+                    <!-- Centered Command Search Trigger (Ctrl+K, >=16 DIP spacing to toolbar) -->
                     <Button Grid.Column="1"
                             shell:WindowChrome.IsHitTestVisibleInChrome="True"
                             Command="{Binding OpenQuickCommandPaletteCommand}"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Center"
                             MinWidth="180"
-                            MaxWidth="360"
-                            Height="30"
-                            Margin="20,0"
+                            MaxWidth="380"
+                            Height="32"
+                            Margin="20,0,16,0"
                             Cursor="Hand"
                             ToolTip="빠른 명령 및 검색 팔레트 열기 (Ctrl+K)"
                             FocusVisualStyle="{StaticResource FocusVisual.Accent}">
@@ -244,25 +278,26 @@
                                 Orientation="Horizontal"
                                 VerticalAlignment="Center"
                                 shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                        <!-- Calm Service Status Indicator -->
+                        <!-- Calm Service Status Indicator (10 DIP horizontal padding) -->
                         <Button Style="{StaticResource Button.Ghost}"
-                                Height="28"
-                                Padding="8,0"
-                                Margin="0,0,4,0"
+                                Height="30"
+                                Padding="10,0"
+                                Margin="0,0,8,0"
                                 Command="{Binding OpenSystemPageCommand}"
                                 ToolTip="로컬 서비스 상태 확인 (System)">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Ellipse Width="7" Height="7"
                                          Fill="{Binding OverallServiceState, Converter={StaticResource ServiceStateToBrush}}"
-                                         Margin="0,0,6,0" />
+                                         Margin="0,0,8,0" />
                                 <TextBlock Text="{Binding TitleStatusText}"
                                            FontSize="12"
                                            Foreground="{DynamicResource Brush.TextSecondary}" />
                             </StackPanel>
                         </Button>
 
-                        <!-- Subtle Update Icon Button (with tiny dot only when update available) -->
+                        <!-- Subtle Update Icon Button (34x34 DIP, 8 DIP toolbar icon gap) -->
                         <Button Style="{StaticResource Button.IconGhost}"
+                                Width="34" Height="34"
                                 Command="{Binding InstallOrOpenUpdateCommand}"
                                 IsEnabled="{Binding IsNotInstallingUpdate}"
                                 ToolTip="{Binding UpdateTooltip}">
@@ -286,6 +321,8 @@
 
                         <!-- Toggle Left Sidebar -->
                         <Button Style="{StaticResource Button.IconGhost}"
+                                Width="34" Height="34"
+                                Margin="8,0,0,0"
                                 Command="{Binding ToggleSidebarCommand}"
                                 ToolTip="왼쪽 사이드바 열기/닫기">
                             <Viewbox Width="16" Height="16">
@@ -301,6 +338,8 @@
 
                         <!-- Toggle Right Context Panel -->
                         <Button Style="{StaticResource Button.IconGhost}"
+                                Width="34" Height="34"
+                                Margin="8,0,0,0"
                                 Command="{Binding ToggleContextPanelCommand}"
                                 ToolTip="오른쪽 컨텍스트 패널 열기/닫기">
                             <Viewbox Width="16" Height="16">
@@ -316,6 +355,8 @@
 
                         <!-- Theme Toggle -->
                         <Button Style="{StaticResource Button.IconGhost}"
+                                Width="34" Height="34"
+                                Margin="8,0,0,0"
                                 Command="{Binding CycleThemeCommand}"
                                 ToolTip="테마 전환 (Light / Dark)">
                             <Viewbox Width="16" Height="16">
@@ -331,7 +372,7 @@
 
                         <Border Width="1" Height="16"
                                 Background="{DynamicResource Brush.Border}"
-                                Margin="6,0,2,0" />
+                                Margin="10,0,4,0" />
 
                         <!-- Minimize / Maximize / Close -->
                         <Button Style="{StaticResource Button.WindowCaption}" Click="OnMinimizeClick" ToolTip="최소화">
@@ -365,25 +406,27 @@
                 </Grid>
             </Border>
 
-            <!-- 2. MAIN WORKSPACE SHELL -->
-            <Grid Grid.Row="1">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="52" />
-                    <ColumnDefinition Width="{Binding SidebarColumnWidth, Mode=TwoWay}" />
-                    <ColumnDefinition Width="{Binding SidebarSplitterWidth}" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="{Binding ContextSplitterWidth}" />
-                    <ColumnDefinition Width="{Binding ContextColumnWidth, Mode=TwoWay}" />
-                </Grid.ColumnDefinitions>
+            <!-- 2. INSET WORKSPACE CONTAINER (Adaptive Outer Shell Padding over Brush.ShellBg) -->
+            <Border Grid.Row="1"
+                    Background="{DynamicResource Brush.ShellBg}"
+                    Padding="{Binding OuterWorkspacePadding}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="52" />
+                        <ColumnDefinition Width="{Binding SidebarColumnWidth, Mode=TwoWay}" />
+                        <ColumnDefinition Width="{Binding SidebarSplitterWidth}" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="{Binding ContextSplitterWidth}" />
+                        <ColumnDefinition Width="{Binding ContextColumnWidth, Mode=TwoWay}" />
+                    </Grid.ColumnDefinitions>
 
-                <!-- 2A. ACTIVITY BAR (52 DIP, Brush.Rail, icon-only 22x22 vector paths) -->
-                <Border Grid.Column="0"
-                        Background="{DynamicResource Brush.Rail}"
-                        BorderBrush="{DynamicResource Brush.Border}"
-                        BorderThickness="0,0,1,0">
-                    <DockPanel LastChildFill="True">
-                        <!-- Bottom-Pinned Settings Icon -->
-                        <Grid DockPanel.Dock="Bottom" Height="44" Margin="0,0,0,8">
+                    <!-- 2A. ACTIVITY BAR (52 DIP, blends into ShellBg, 22x22 icons, 10 top / 12 bottom breathing room) -->
+                    <Border Grid.Column="0"
+                            Background="Transparent"
+                            Margin="0,0,6,0">
+                        <DockPanel LastChildFill="True">
+                            <!-- Bottom-Pinned Settings Icon (12 DIP bottom margin) -->
+                            <Grid DockPanel.Dock="Bottom" Height="44" Margin="0,0,0,12">
                             <Border Width="3" Height="24"
                                     HorizontalAlignment="Left"
                                     CornerRadius="0,2,2,0"
@@ -437,11 +480,11 @@
                             </Button>
                         </Grid>
 
-                        <!-- Top 5 Navigation Icons -->
-                        <ItemsControl ItemsSource="{Binding TopNavigationItems}" Margin="0,8,0,0">
+                        <!-- Top 5 Navigation Icons (10 DIP top padding, 6 DIP item gap) -->
+                        <ItemsControl ItemsSource="{Binding TopNavigationItems}" Margin="0,10,0,0">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Height="44" Margin="0,1">
+                                    <Grid Height="44" Margin="0,3">
                                         <!-- Left 3px Active Accent Bar -->
                                         <Border Width="3" Height="24"
                                                 HorizontalAlignment="Left"
@@ -524,14 +567,16 @@
                     </DockPanel>
                 </Border>
 
-                <!-- 2B. CONTEXT-AWARE SIDEBAR (260 DIP, Brush.Side, zero width when collapsed) -->
+                <!-- 2B. CONTEXT-AWARE PRIMARY SIDEBAR (CornerRadius 8, comfortable 20/24 padding, zero width when collapsed) -->
                 <Border Grid.Column="1"
                         Background="{DynamicResource Brush.Side}"
+                        CornerRadius="{StaticResource Radius.Sidebar}"
+                        ClipToBounds="True"
                         Visibility="{Binding IsSidebarVisible, Converter={StaticResource BoolToVisibility}}">
                     <Grid>
                         <!-- CHAT SIDEBAR: Workspace Selector + New Chat + Search + Date-Grouped Flat Rows -->
                         <Grid Visibility="{Binding IsChatPage, Converter={StaticResource BoolToVisibility}}"
-                              Margin="14,16,14,12">
+                              Margin="20,24,20,16">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
@@ -539,27 +584,27 @@
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
 
-                            <!-- Workspace Selector -->
+                            <!-- Workspace Selector (12 DIP label-to-selector gap) -->
                             <StackPanel Grid.Row="0">
                                 <TextBlock Text="WORKSPACE"
                                            Style="{StaticResource Text.SidebarLabel}"
-                                           Margin="2,0,0,6" />
+                                           Margin="0,0,0,12" />
                                 <ComboBox ItemsSource="{Binding Workspaces}"
                                           SelectedItem="{Binding SelectedWorkspace}"
                                           DisplayMemberPath="Name"
-                                          Height="36"
+                                          Height="38"
                                           ToolTip="활성 워크스페이스 선택" />
                             </StackPanel>
 
-                            <!-- Primary 새 대화 Button with Vector Plus Icon (Ctrl+N) -->
+                            <!-- Primary 새 대화 Button (38 DIP height, 16 DIP top gap, Ctrl+N) -->
                             <Button Grid.Row="1"
                                     Style="{StaticResource Button.Primary}"
-                                    Height="36"
-                                    Margin="0,10,0,0"
+                                    Height="38"
+                                    Margin="0,16,0,0"
                                     ToolTip="새 대화 시작 (Ctrl+N)"
                                     Command="{Binding CreateConversationCommand}">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <Viewbox Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center">
+                                    <Viewbox Width="14" Height="14" Margin="0,0,8,0" VerticalAlignment="Center">
                                         <Path Data="{StaticResource Icon.Plus}"
                                               Stroke="{DynamicResource Brush.TextOnPrimary}"
                                               StrokeThickness="2"
@@ -570,29 +615,29 @@
                                 </StackPanel>
                             </Button>
 
-                            <!-- Conversation Search -->
+                            <!-- Conversation Search (36 DIP height, 20 DIP bottom gap before list) -->
                             <TextBox Grid.Row="2"
                                      Style="{StaticResource Input.Hairline}"
-                                     Height="34"
-                                     MinHeight="34"
-                                     Margin="0,10,0,10"
+                                     Height="36"
+                                     MinHeight="36"
+                                     Margin="0,12,0,20"
                                      Tag="대화 검색..."
                                      Text="{Binding ConversationSearchQuery, UpdateSourceTrigger=PropertyChanged}" />
 
-                            <!-- Flat Date-Grouped Conversation Rows (NO cards!) -->
+                            <!-- Flat Date-Grouped Conversation Rows (44 DIP row height, 24 DIP group gap) -->
                             <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
                                 <ItemsControl ItemsSource="{Binding ConversationGroups}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <StackPanel Margin="0,0,0,12">
+                                            <StackPanel Margin="0,0,0,24">
                                                 <TextBlock Text="{Binding Header}"
                                                            Style="{StaticResource Text.SidebarLabel}"
-                                                           Margin="8,4,8,6" />
+                                                           Margin="0,0,0,8" />
                                                 <ItemsControl ItemsSource="{Binding Items}">
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate>
                                                             <Border CornerRadius="6"
-                                                                    Height="38"
+                                                                    Height="44"
                                                                     Margin="0,1"
                                                                     Cursor="Hand">
                                                                 <Border.Style>
@@ -696,18 +741,18 @@
                             </ScrollViewer>
                         </Grid>
 
-                        <!-- NON-CHAT CONTEXT-AWARE SIDEBAR (Documents / Workspaces / Models / System / Settings) -->
+                        <!-- NON-CHAT CONTEXT-AWARE SIDEBAR (20/24 padding, unified left alignment, 40 DIP items) -->
                         <StackPanel Visibility="{Binding IsNonChatPage, Converter={StaticResource BoolToVisibility}}"
-                                    Margin="14,20,14,16">
+                                    Margin="20,24,20,16">
                             <TextBlock Text="{Binding SidebarSectionTitle}"
                                        Style="{StaticResource Text.SidebarLabel}"
-                                       Margin="10,0,0,10" />
+                                       Margin="0,0,0,12" />
 
                             <ItemsControl ItemsSource="{Binding SidebarMenuItems}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Button Height="36"
-                                                Margin="0,1"
+                                        <Button Height="40"
+                                                Margin="0,2"
                                                 HorizontalContentAlignment="Left"
                                                 Cursor="Hand"
                                                 Command="{Binding DataContext.SelectSidebarMenuItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -757,87 +802,88 @@
                     </Grid>
                 </Border>
 
-                <!-- Sidebar Resizable Splitter (1px Hairline, 0px when hidden) -->
+                <!-- Sidebar Integrated Gap Splitter (8 DIP hit area, 0 when collapsed) -->
                 <GridSplitter Grid.Column="2"
-                              Width="1"
-                              HorizontalAlignment="Stretch"
-                              VerticalAlignment="Stretch"
-                              Background="{DynamicResource Brush.Border}"
-                              Visibility="{Binding IsSidebarVisible, Converter={StaticResource BoolToVisibility}}"
-                              ResizeDirection="Columns" />
+                              Style="{StaticResource Splitter.PanelGap}"
+                              Visibility="{Binding IsSidebarVisible, Converter={StaticResource BoolToVisibility}}" />
 
-                <!-- 2C. CENTER CANVAS -->
-                <Grid Grid.Column="3" Background="{DynamicResource Brush.Canvas}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-
-                    <!-- Calm Environment Warning Banner (only shown on NeedsSetup / Failed) -->
-                    <Border Grid.Row="0"
-                            Visibility="{Binding ShowEnvironmentBanner, Converter={StaticResource BoolToVisibility}}"
-                            Background="{DynamicResource Brush.WarningSubtle}"
-                            BorderBrush="{DynamicResource Brush.Border}"
-                            BorderThickness="0,0,0,1"
-                            Padding="20,10">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0"
-                                       Text="{Binding BannerMessage}"
-                                       FontSize="12.5"
-                                       Foreground="{DynamicResource Brush.Warning}"
-                                       VerticalAlignment="Center"
-                                       TextTrimming="CharacterEllipsis" />
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
-                                <Button Style="{StaticResource Button.Secondary}"
-                                        Height="28"
-                                        Padding="10,0"
-                                        FontSize="12"
-                                        Content="다시 시도"
-                                        Visibility="{Binding CanRetryStartup, Converter={StaticResource BoolToVisibility}}"
-                                        Command="{Binding RetryStartupCommand}" />
-                                <Button Style="{StaticResource Button.Primary}"
-                                        Height="28"
-                                        Padding="10,0"
-                                        FontSize="12"
-                                        Margin="6,0,0,0"
-                                        Content="초기 설정"
-                                        Command="{Binding OpenSetupWizardCommand}" />
-                            </StackPanel>
-                        </Grid>
-                    </Border>
-
-                    <!-- Active Page View -->
-                    <ContentControl Grid.Row="1" Content="{Binding CurrentPageViewModel}" />
-                </Grid>
-
-                <!-- Context Panel Splitter (1px Hairline, 0px when hidden) -->
-                <GridSplitter Grid.Column="4"
-                              Width="1"
-                              HorizontalAlignment="Stretch"
-                              VerticalAlignment="Stretch"
-                              Background="{DynamicResource Brush.Border}"
-                              Visibility="{Binding IsContextPanelVisible, Converter={StaticResource BoolToVisibility}}"
-                              ResizeDirection="Columns" />
-
-                <!-- 2D. RIGHT CONTEXT PANEL (344 DIP, Brush.Side, zero width when collapsed) -->
-                <Border Grid.Column="5"
-                        Background="{DynamicResource Brush.Side}"
-                        Visibility="{Binding IsContextPanelVisible, Converter={StaticResource BoolToVisibility}}">
+                <!-- 2C. CENTER MAIN CONTENT PANEL (CornerRadius 10, Canvas background, low-contrast hairline) -->
+                <Border Grid.Column="3"
+                        Background="{DynamicResource Brush.Canvas}"
+                        BorderBrush="{DynamicResource Brush.PanelBorder}"
+                        BorderThickness="1"
+                        CornerRadius="{StaticResource Radius.MainContent}"
+                        ClipToBounds="True">
                     <Grid>
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="44" />
+                            <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
 
-                        <!-- Underline Tabs (44 DIP height, 2px Accent underline, NO boxed tabs!) -->
+                        <!-- Calm Environment Warning Banner (only shown on NeedsSetup / Failed) -->
+                        <Border Grid.Row="0"
+                                Visibility="{Binding ShowEnvironmentBanner, Converter={StaticResource BoolToVisibility}}"
+                                Background="{DynamicResource Brush.WarningSubtle}"
+                                BorderBrush="{DynamicResource Brush.Border}"
+                                BorderThickness="0,0,0,1"
+                                Padding="24,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding BannerMessage}"
+                                           FontSize="12.5"
+                                           Foreground="{DynamicResource Brush.Warning}"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
+                                    <Button Style="{StaticResource Button.Secondary}"
+                                            Height="28"
+                                            Padding="10,0"
+                                            FontSize="12"
+                                            Content="다시 시도"
+                                            Visibility="{Binding CanRetryStartup, Converter={StaticResource BoolToVisibility}}"
+                                            Command="{Binding RetryStartupCommand}" />
+                                    <Button Style="{StaticResource Button.Primary}"
+                                            Height="28"
+                                            Padding="10,0"
+                                            FontSize="12"
+                                            Margin="8,0,0,0"
+                                            Content="초기 설정"
+                                            Command="{Binding OpenSetupWizardCommand}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Active Page View -->
+                        <ContentControl Grid.Row="1" Content="{Binding CurrentPageViewModel}" />
+                    </Grid>
+                </Border>
+
+                <!-- Context Panel Integrated Gap Splitter (8 DIP hit area, 0 when collapsed) -->
+                <GridSplitter Grid.Column="4"
+                              Style="{StaticResource Splitter.PanelGap}"
+                              Visibility="{Binding IsContextPanelVisible, Converter={StaticResource BoolToVisibility}}" />
+
+                <!-- 2D. RIGHT CONTEXT PANEL (CornerRadius 8, 48 DIP tabs, 20 DIP padding, zero width when collapsed) -->
+                <Border Grid.Column="5"
+                        Background="{DynamicResource Brush.Side}"
+                        CornerRadius="{StaticResource Radius.ContextPanel}"
+                        ClipToBounds="True"
+                        Visibility="{Binding IsContextPanelVisible, Converter={StaticResource BoolToVisibility}}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="48" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Underline Tabs (48 DIP height, 20 DIP horizontal padding) -->
                         <Border Grid.Row="0"
                                 BorderBrush="{DynamicResource Brush.Border}"
                                 BorderThickness="0,0,0,1"
-                                Padding="16,0">
+                                Padding="20,0">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Stretch">
                                 <Button Content="Documents"
                                         Command="{Binding SelectContextTabCommand}"
@@ -892,20 +938,20 @@
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
 
-                            <Grid Grid.Row="0" Margin="16,14,16,10">
+                            <Grid Grid.Row="0" Margin="20,16,20,14">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0"
                                            Text="{Binding DocumentsPanel.Documents.Count, StringFormat=문서 {0}개}"
-                                           FontSize="12"
+                                           FontSize="12.5"
                                            Foreground="{DynamicResource Brush.TextMuted}"
                                            VerticalAlignment="Center" />
                                 <Button Grid.Column="1"
                                         Style="{StaticResource Button.Secondary}"
-                                        Height="30"
-                                        Padding="10,0"
+                                        Height="32"
+                                        Padding="12,0"
                                         FontSize="12"
                                         Content="+ 파일 추가"
                                         Command="{Binding DocumentsPanel.BrowseAndUploadCommand}" />
@@ -917,7 +963,8 @@
                                         <DataTemplate>
                                             <Border BorderBrush="{DynamicResource Brush.Border}"
                                                     BorderThickness="0,0,0,1"
-                                                    Padding="16,11">
+                                                    MinHeight="64"
+                                                    Padding="20,12">
                                                 <Border.Style>
                                                     <Style TargetType="Border">
                                                         <Setter Property="Background" Value="Transparent" />
@@ -985,31 +1032,31 @@
                             </ScrollViewer>
                         </Grid>
 
-                        <!-- TAB 2: EVIDENCE (Flat hairline-separated entries, auto-scroll to highlighted chunk) -->
+                        <!-- TAB 2: EVIDENCE (20 DIP padding, 16 DIP item padding, 20 DIP item gap, 13.5/23 excerpt) -->
                         <ScrollViewer x:Name="EvidenceScrollViewer"
                                       Grid.Row="1"
                                       Visibility="{Binding IsEvidenceContextTab, Converter={StaticResource BoolToVisibility}}"
                                       VerticalScrollBarVisibility="Auto">
-                            <StackPanel Margin="16,14,16,20">
+                            <StackPanel Margin="20,20,20,24">
                                 <!-- Empty State -->
                                 <TextBlock Visibility="{Binding EvidencePanel.HasTrace, Converter={StaticResource InverseBoolToVisibility}}"
                                            Text="답변의 인용 번호([1], [2]) 또는 근거 보기를 클릭하면 검색된 원문 청크와 점수가 여기에 표시됩니다."
-                                           FontSize="13"
-                                           LineHeight="20"
+                                           FontSize="13.5"
+                                           LineHeight="22"
                                            Foreground="{DynamicResource Brush.TextMuted}"
                                            TextWrapping="Wrap"
                                            Margin="0,12,0,0" />
 
                                 <!-- Active Trace Header + Metadata + Prompt Dialog Link -->
                                 <StackPanel Visibility="{Binding EvidencePanel.HasTrace, Converter={StaticResource BoolToVisibility}}"
-                                            Margin="0,0,0,12">
+                                            Margin="0,0,0,16">
                                     <TextBlock Text="답변 근거"
                                                FontSize="16"
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource Brush.TextPrimary}"
-                                               Margin="0,2,0,14" />
+                                               Margin="0,0,0,16" />
 
-                                    <Grid Margin="0,0,0,16">
+                                    <Grid Margin="0,0,0,20">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="*" />
@@ -1022,7 +1069,7 @@
                                                        FontSize="13.5"
                                                        FontWeight="Medium"
                                                        Foreground="{DynamicResource Brush.TextPrimary}"
-                                                       Margin="0,3,0,0" />
+                                                       Margin="0,6,0,0" />
                                         </StackPanel>
                                         <StackPanel Grid.Column="1">
                                             <TextBlock Text="응답 시간"
@@ -1032,7 +1079,7 @@
                                                        FontSize="13.5"
                                                        FontWeight="Medium"
                                                        Foreground="{DynamicResource Brush.TextPrimary}"
-                                                       Margin="0,3,0,0" />
+                                                       Margin="0,6,0,0" />
                                         </StackPanel>
                                     </Grid>
 
@@ -1056,26 +1103,26 @@
                                     </Grid>
                                 </StackPanel>
 
-                                <!-- Flat Hairline-Separated Chunks -->
+                                <!-- Flat Hairline-Separated Chunks (16 DIP padding, 20 DIP item gap) -->
                                 <ItemsControl x:Name="EvidenceChunksControl"
                                               Visibility="{Binding EvidencePanel.HasTrace, Converter={StaticResource BoolToVisibility}}"
                                               ItemsSource="{Binding EvidencePanel.Chunks}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border Margin="0,0,0,4">
+                                            <Border Margin="0,0,0,20">
                                                 <Border.Style>
                                                     <Style TargetType="Border">
                                                         <Setter Property="Background" Value="Transparent" />
                                                         <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
                                                         <Setter Property="BorderThickness" Value="0,0,0,1" />
                                                         <Setter Property="CornerRadius" Value="0" />
-                                                        <Setter Property="Padding" Value="4,14,4,14" />
+                                                        <Setter Property="Padding" Value="0,16,0,20" />
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
                                                                 <Setter Property="Background" Value="{DynamicResource Brush.Selected}" />
                                                                 <Setter Property="BorderThickness" Value="0" />
-                                                                <Setter Property="CornerRadius" Value="6" />
-                                                                <Setter Property="Padding" Value="12,12,12,12" />
+                                                                <Setter Property="CornerRadius" Value="8" />
+                                                                <Setter Property="Padding" Value="16,16,16,16" />
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
@@ -1084,34 +1131,34 @@
                                                 <StackPanel>
                                                     <TextBlock Text="{Binding SourceFileName}"
                                                                ToolTip="{Binding SourceFileName}"
-                                                               FontSize="13"
+                                                               FontSize="13.5"
                                                                FontWeight="SemiBold"
                                                                Foreground="{DynamicResource Brush.TextPrimary}"
                                                                TextTrimming="CharacterEllipsis" />
 
-                                                    <Grid Margin="0,3,0,10">
+                                                    <Grid Margin="0,6,0,12">
                                                         <Grid.ColumnDefinitions>
                                                             <ColumnDefinition Width="*" />
                                                             <ColumnDefinition Width="Auto" />
                                                         </Grid.ColumnDefinitions>
                                                         <TextBlock Grid.Column="0"
                                                                    Text="{Binding MetaLabel}"
-                                                                   FontSize="11.5"
+                                                                   FontSize="12"
                                                                    Foreground="{DynamicResource Brush.TextMuted}" />
                                                         <TextBlock Grid.Column="1"
                                                                    Text="{Binding SimilarityDisplayLabel}"
                                                                    ToolTip="벡터 검색 유사도 점수입니다 (답변의 절대적 신뢰도와는 별개입니다)."
-                                                                   FontSize="11.5"
+                                                                   FontSize="12"
                                                                    Foreground="{DynamicResource Brush.TextMuted}"
                                                                    Margin="8,0,0,0" />
                                                     </Grid>
 
                                                     <TextBlock Text="{Binding Text}"
-                                                               FontSize="13"
-                                                               LineHeight="21"
+                                                               FontSize="{StaticResource FontSize.EvidenceBody}"
+                                                               LineHeight="{StaticResource FontSize.EvidenceLineHeight}"
                                                                Foreground="{DynamicResource Brush.TextPrimary}"
                                                                TextWrapping="Wrap"
-                                                               Margin="0,0,0,10" />
+                                                               Margin="0,0,0,16" />
 
                                                     <Button Style="{StaticResource Button.Link}"
                                                             HorizontalAlignment="Right"
@@ -1264,14 +1311,14 @@
                         </Grid>
                     </Grid>
                 </Border>
-            </Grid>
+                </Grid>
+            </Border>
 
-            <!-- 3. BOTTOM STATUS BAR (24 DIP, Brush.Rail) -->
+            <!-- 3. BOTTOM STATUS BAR (28 DIP, 16 DIP horizontal padding, seamless ShellBg) -->
             <Border Grid.Row="2"
-                    Background="{DynamicResource Brush.Rail}"
-                    BorderBrush="{DynamicResource Brush.Border}"
-                    BorderThickness="0,1,0,0"
-                    Padding="12,0">
+                    Background="{DynamicResource Brush.ShellBg}"
+                    BorderThickness="0"
+                    Padding="{StaticResource Padding.StatusBar}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -1279,24 +1326,24 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Ellipse Width="6" Height="6"
+                        <Ellipse Width="7" Height="7"
                                  Fill="{Binding OverallServiceState, Converter={StaticResource ServiceStateToBrush}}"
-                                 Margin="0,0,6,0" />
+                                 Margin="0,0,8,0" />
                         <TextBlock Text="{Binding StatusBarSummary}"
-                                   FontSize="11"
+                                   FontSize="11.5"
                                    Foreground="{DynamicResource Brush.TextMuted}"
                                    TextTrimming="CharacterEllipsis" />
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="{Binding ActiveModelLabel}"
-                                   FontSize="11"
+                                   FontSize="11.5"
                                    Foreground="{DynamicResource Brush.TextMuted}" />
                         <TextBlock Text=" · "
-                                   FontSize="11"
+                                   FontSize="11.5"
                                    Foreground="{DynamicResource Brush.TextMuted}" />
                         <TextBlock Text="{Binding ShortVersionLabel}"
-                                   FontSize="11"
+                                   FontSize="11.5"
                                    Foreground="{DynamicResource Brush.TextMuted}" />
                     </StackPanel>
                 </Grid>
