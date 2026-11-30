@@ -111,7 +111,33 @@ public sealed partial class ChatViewModel : PageViewModelBase
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowNoIndexedDocsHint))]
     [NotifyPropertyChangedFor(nameof(SendButtonTooltip))]
+    [NotifyPropertyChangedFor(nameof(CanSendChat))]
+    [NotifyPropertyChangedFor(nameof(CanAttachDocuments))]
+    [NotifyPropertyChangedFor(nameof(AttachButtonTooltip))]
+    [NotifyPropertyChangedFor(nameof(ComposerDisabledNotice))]
+    [NotifyPropertyChangedFor(nameof(EmptyStateKind))]
+    [NotifyPropertyChangedFor(nameof(EmptyStateTitle))]
+    [NotifyPropertyChangedFor(nameof(EmptyStateDescription))]
+    [NotifyPropertyChangedFor(nameof(EmptyStatePrimaryActionLabel))]
+    [NotifyPropertyChangedFor(nameof(HasEmptyStatePrimaryAction))]
+    [NotifyPropertyChangedFor(nameof(EmptyStateSecondaryActionLabel))]
+    [NotifyPropertyChangedFor(nameof(HasEmptyStateSecondaryAction))]
     private bool _hasWorkspace;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SendButtonTooltip))]
+    [NotifyPropertyChangedFor(nameof(CanSendChat))]
+    [NotifyPropertyChangedFor(nameof(CanAttachDocuments))]
+    [NotifyPropertyChangedFor(nameof(AttachButtonTooltip))]
+    [NotifyPropertyChangedFor(nameof(ComposerDisabledNotice))]
+    [NotifyPropertyChangedFor(nameof(EmptyStateKind))]
+    [NotifyPropertyChangedFor(nameof(EmptyStateTitle))]
+    [NotifyPropertyChangedFor(nameof(EmptyStateDescription))]
+    [NotifyPropertyChangedFor(nameof(EmptyStatePrimaryActionLabel))]
+    [NotifyPropertyChangedFor(nameof(HasEmptyStatePrimaryAction))]
+    [NotifyPropertyChangedFor(nameof(EmptyStateSecondaryActionLabel))]
+    [NotifyPropertyChangedFor(nameof(HasEmptyStateSecondaryAction))]
+    private bool _isServiceReady = true;
 
     [ObservableProperty]
     private string _activeWorkspaceName = "워크스페이스 미선택";
@@ -129,7 +155,24 @@ public sealed partial class ChatViewModel : PageViewModelBase
     private string _ollamaEndpointUrl = "http://localhost:11434/v1";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EmptyStateKind))]
+    [NotifyPropertyChangedFor(nameof(EmptyStateTitle))]
+    [NotifyPropertyChangedFor(nameof(EmptyStateDescription))]
+    [NotifyPropertyChangedFor(nameof(EmptyStatePrimaryActionLabel))]
+    [NotifyPropertyChangedFor(nameof(HasEmptyStatePrimaryAction))]
+    [NotifyPropertyChangedFor(nameof(EmptyStateSecondaryActionLabel))]
+    [NotifyPropertyChangedFor(nameof(HasEmptyStateSecondaryAction))]
+    private int _totalDocumentCount;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowNoIndexedDocsHint))]
+    [NotifyPropertyChangedFor(nameof(EmptyStateKind))]
+    [NotifyPropertyChangedFor(nameof(EmptyStateTitle))]
+    [NotifyPropertyChangedFor(nameof(EmptyStateDescription))]
+    [NotifyPropertyChangedFor(nameof(EmptyStatePrimaryActionLabel))]
+    [NotifyPropertyChangedFor(nameof(HasEmptyStatePrimaryAction))]
+    [NotifyPropertyChangedFor(nameof(EmptyStateSecondaryActionLabel))]
+    [NotifyPropertyChangedFor(nameof(HasEmptyStateSecondaryAction))]
     private int _indexedDocumentCount;
 
     [ObservableProperty]
@@ -142,6 +185,7 @@ public sealed partial class ChatViewModel : PageViewModelBase
     [NotifyPropertyChangedFor(nameof(IsNotGenerating))]
     [NotifyPropertyChangedFor(nameof(ShowNoIndexedDocsHint))]
     [NotifyPropertyChangedFor(nameof(SendButtonTooltip))]
+    [NotifyPropertyChangedFor(nameof(CanSendChat))]
     private bool _isGenerating;
 
     [ObservableProperty]
@@ -160,6 +204,7 @@ public sealed partial class ChatViewModel : PageViewModelBase
     private string? _statusNotice;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowNoIndexedDocsHint))]
     private bool _isEmptyThread = true;
 
     public ChatViewModel(
@@ -190,6 +235,15 @@ public sealed partial class ChatViewModel : PageViewModelBase
 
         SyncFromWorkspaceContext();
         _workspaceContext.StateChanged += (_, _) => RunOnUiThread(SyncFromWorkspaceContext);
+
+        if (_serviceManager is not null)
+        {
+            IsServiceReady = _serviceManager.IsApiReady;
+            _serviceManager.StatusesChanged += (_, _) => RunOnUiThread(() =>
+            {
+                IsServiceReady = _serviceManager.IsApiReady;
+            });
+        }
     }
 
     partial void OnSelectedModelNameChanged(string value)
@@ -231,13 +285,72 @@ public sealed partial class ChatViewModel : PageViewModelBase
 
     public bool IsNotGenerating => !IsGenerating;
 
-    public bool ShowNoIndexedDocsHint => HasWorkspace && IndexedDocumentCount == 0 && !IsGenerating;
+    public bool CanSendChat => IsServiceReady && HasWorkspace && !IsGenerating;
 
-    public string SendButtonTooltip => !HasWorkspace
-        ? "워크스페이스를 먼저 선택해 주세요"
-        : IsGenerating
-            ? "답변을 생성하고 있습니다"
-            : "전송 (Enter)";
+    public bool CanAttachDocuments => IsServiceReady && HasWorkspace;
+
+    public bool ShowNoIndexedDocsHint => HasWorkspace && IndexedDocumentCount == 0 && !IsGenerating && !IsEmptyThread;
+
+    public ChatEmptyStateKind EmptyStateKind =>
+        ChatEmptyStateResolver.Resolve(IsServiceReady, HasWorkspace, TotalDocumentCount, IndexedDocumentCount);
+
+    public string EmptyStateTitle => EmptyStateKind switch
+    {
+        ChatEmptyStateKind.ServiceUnavailable => "로컬 서비스 연결을 확인하세요",
+        ChatEmptyStateKind.NoWorkspace => "워크스페이스를 만들거나 선택하세요",
+        ChatEmptyStateKind.NoDocuments => "분석할 문서를 추가하세요",
+        ChatEmptyStateKind.DocumentsNotIndexed => "문서 색인이 완료되면 질문할 수 있습니다",
+        _ => "무엇을 도와드릴까요?"
+    };
+
+    public string EmptyStateDescription => EmptyStateKind switch
+    {
+        ChatEmptyStateKind.ServiceUnavailable => "로컬 백엔드 서버가 아직 준비되지 않았습니다. 환경 진단에서 서비스 상태를 확인하고 시작해 주세요.",
+        ChatEmptyStateKind.NoWorkspace => "문서와 대화를 프로젝트 단위로 격리해 관리합니다. 좌측에서 워크스페이스를 선택하거나 새로 만드세요.",
+        ChatEmptyStateKind.NoDocuments => $"'{ActiveWorkspaceName}' 워크스페이스에 아직 문서가 없습니다. PDF 또는 UTF-8 TXT 파일을 추가해 색인을 시작하세요.",
+        ChatEmptyStateKind.DocumentsNotIndexed => $"등록된 문서 {TotalDocumentCount}건 중 색인 완료된 문서가 없습니다. Documents 페이지에서 색인 상태를 확인하거나 다시 시작해 주세요.",
+        _ => "업로드된 문서를 기반으로 출처와 함께 정확하게 답변합니다."
+    };
+
+    public string EmptyStatePrimaryActionLabel => EmptyStateKind switch
+    {
+        ChatEmptyStateKind.ServiceUnavailable => "로컬 실행 환경 진단",
+        ChatEmptyStateKind.NoWorkspace => "+ 새 워크스페이스 만들기",
+        ChatEmptyStateKind.NoDocuments => "+ 분석할 문서 추가",
+        ChatEmptyStateKind.DocumentsNotIndexed => "문서 색인 상태 확인",
+        _ => string.Empty
+    };
+
+    public bool HasEmptyStatePrimaryAction => !string.IsNullOrEmpty(EmptyStatePrimaryActionLabel);
+
+    public string EmptyStateSecondaryActionLabel => EmptyStateKind switch
+    {
+        ChatEmptyStateKind.NoWorkspace => "로컬 실행 환경 진단",
+        ChatEmptyStateKind.DocumentsNotIndexed => "+ 다른 문서 추가",
+        _ => string.Empty
+    };
+
+    public bool HasEmptyStateSecondaryAction => !string.IsNullOrEmpty(EmptyStateSecondaryActionLabel);
+
+    public string? ComposerDisabledNotice => !IsServiceReady
+        ? "로컬 서비스가 준비되면 질문을 전송할 수 있습니다."
+        : !HasWorkspace
+            ? "워크스페이스를 먼저 만들거나 선택해야 질문 및 문서 추가가 가능합니다."
+            : null;
+
+    public string AttachButtonTooltip => !IsServiceReady
+        ? "로컬 백엔드 연결 후 문서를 추가할 수 있습니다"
+        : !HasWorkspace
+            ? "워크스페이스를 먼저 선택해야 문서를 추가할 수 있습니다"
+            : "문서 파일 추가 (PDF / TXT)";
+
+    public string SendButtonTooltip => !IsServiceReady
+        ? "로컬 서비스가 아직 연결되지 않았습니다"
+        : !HasWorkspace
+            ? "워크스페이스를 먼저 선택해 주세요"
+            : IsGenerating
+                ? "답변을 생성하고 있습니다"
+                : "전송 (Enter)";
 
     [RelayCommand]
     private async Task ExecuteErrorActionAsync(RecoveryActionDescriptor? action)
@@ -283,6 +396,46 @@ public sealed partial class ChatViewModel : PageViewModelBase
     public event EventHandler? AttachDocumentRequested;
 
     public event EventHandler? OpenDocumentsTabRequested;
+
+    public event EventHandler? CreateWorkspaceRequested;
+
+    public event EventHandler? OpenSetupWizardRequested;
+
+    public event EventHandler? OpenDocumentsPageRequested;
+
+    [RelayCommand]
+    private void ExecuteEmptyStatePrimaryAction()
+    {
+        switch (EmptyStateKind)
+        {
+            case ChatEmptyStateKind.ServiceUnavailable:
+                OpenSetupWizardRequested?.Invoke(this, EventArgs.Empty);
+                break;
+            case ChatEmptyStateKind.NoWorkspace:
+                CreateWorkspaceRequested?.Invoke(this, EventArgs.Empty);
+                break;
+            case ChatEmptyStateKind.NoDocuments:
+                AttachDocumentRequested?.Invoke(this, EventArgs.Empty);
+                break;
+            case ChatEmptyStateKind.DocumentsNotIndexed:
+                OpenDocumentsPageRequested?.Invoke(this, EventArgs.Empty);
+                break;
+        }
+    }
+
+    [RelayCommand]
+    private void ExecuteEmptyStateSecondaryAction()
+    {
+        switch (EmptyStateKind)
+        {
+            case ChatEmptyStateKind.NoWorkspace:
+                OpenSetupWizardRequested?.Invoke(this, EventArgs.Empty);
+                break;
+            case ChatEmptyStateKind.DocumentsNotIndexed:
+                AttachDocumentRequested?.Invoke(this, EventArgs.Empty);
+                break;
+        }
+    }
 
     [RelayCommand]
     private async Task SendMessageAsync()
@@ -463,12 +616,13 @@ public sealed partial class ChatViewModel : PageViewModelBase
         ActiveWorkspaceName = ws?.Name ?? "워크스페이스 미선택";
         ActiveConversationTitle = conv?.Title ?? (ws is null ? "워크스페이스를 먼저 선택해 주세요" : "새 대화");
 
+        TotalDocumentCount = _workspaceContext.Documents.Count;
         var readyDocs = _workspaceContext.Documents.Count(d => d.IsReady);
         IndexedDocumentCount = readyDocs;
         IndexedDocumentsLabel = readyDocs > 0
             ? $"문서 {readyDocs}개 색인 완료"
-            : _workspaceContext.Documents.Count > 0
-                ? $"문서 {_workspaceContext.Documents.Count}개 등록됨"
+            : TotalDocumentCount > 0
+                ? $"문서 {TotalDocumentCount}개 등록됨"
                 : "색인된 문서 없음";
 
         if (conv is null)

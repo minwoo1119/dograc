@@ -3,7 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="{DynamicResource Brush.Canvas}">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Grid MaxWidth="1200" HorizontalAlignment="Stretch" Margin="32,28,32,32">
+        <Grid MaxWidth="{StaticResource Shell.PageMaxWidth}"
+              HorizontalAlignment="Stretch"
+              Margin="{Binding DataContext.PageContentPadding, RelativeSource={RelativeSource AncestorType=Window}}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -13,17 +15,17 @@
 
             <FrameworkElement x:Name="WorkspacesPageProxy" Visibility="Collapsed" />
 
-            <!-- Page Header -->
+            <!-- Page Header (8 DIP title-desc gap) -->
             <StackPanel Grid.Row="0">
                 <TextBlock Text="Workspaces" Style="{StaticResource Text.PageTitle}" />
                 <TextBlock Text="프로젝트별 문서와 대화를 독립적으로 관리합니다."
                            Style="{StaticResource Text.Caption}"
                            FontSize="13"
-                           Margin="0,6,0,0" />
+                           Margin="0,8,0,0" />
             </StackPanel>
 
-            <!-- Action Toolbar -->
-            <Grid Grid.Row="1" Margin="0,22,0,18">
+            <!-- Action Toolbar (24 DIP top, 20 DIP bottom) -->
+            <Grid Grid.Row="1" Margin="0,24,0,20">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
@@ -59,7 +61,8 @@
                         <DataTemplate>
                             <Border BorderBrush="{DynamicResource Brush.Border}"
                                     BorderThickness="0,0,0,1"
-                                    Padding="10,16">
+                                    MinHeight="78"
+                                    Padding="14,18">
                                 <Border.Style>
                                     <Style TargetType="Border">
                                         <Setter Property="Background" Value="Transparent" />

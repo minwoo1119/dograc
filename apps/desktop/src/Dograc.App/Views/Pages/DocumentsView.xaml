@@ -6,7 +6,9 @@
              AllowDrop="True"
              Drop="OnFilesDrop">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Grid MaxWidth="1200" HorizontalAlignment="Stretch" Margin="32,28,32,32">
+        <Grid MaxWidth="{StaticResource Shell.PageMaxWidth}"
+              HorizontalAlignment="Stretch"
+              Margin="{Binding DataContext.PageContentPadding, RelativeSource={RelativeSource AncestorType=Window}}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -43,11 +45,11 @@
                 <TextBlock Text="워크스페이스 문서와 색인 상태를 관리합니다. PDF 또는 TXT 파일을 끌어다 놓아 업로드할 수 있습니다."
                            Style="{StaticResource Text.Caption}"
                            FontSize="13"
-                           Margin="0,6,0,0" />
+                           Margin="0,8,0,0" />
             </StackPanel>
 
-            <!-- Action Toolbar -->
-            <Grid Grid.Row="1" Margin="0,22,0,14">
+            <!-- Action Toolbar (24 DIP top, 20 DIP bottom) -->
+            <Grid Grid.Row="1" Margin="0,24,0,20">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
@@ -130,8 +132,8 @@
             <StackPanel Grid.Row="3">
                 <Border BorderBrush="{DynamicResource Brush.Border}"
                         BorderThickness="0,1,0,1"
-                        Height="36"
-                        Padding="8,0">
+                        Height="40"
+                        Padding="14,0">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="34" />
@@ -182,8 +184,8 @@
                         <DataTemplate>
                             <Border BorderBrush="{DynamicResource Brush.Border}"
                                     BorderThickness="0,0,0,1"
-                                    Height="46"
-                                    Padding="8,0">
+                                    Height="54"
+                                    Padding="14,0">
                                 <Border.Style>
                                     <Style TargetType="Border">
                                         <Setter Property="Background" Value="Transparent" />

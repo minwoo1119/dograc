@@ -91,7 +91,7 @@ public sealed partial class MarkdownFlowControl : RichTextBox
         {
             PagePadding = new Thickness(0),
             FontSize = 15,
-            LineHeight = 25
+            LineHeight = 27
         };
         doc.SetResourceReference(FlowDocument.FontFamilyProperty, "Font.Primary");
         doc.SetResourceReference(FlowDocument.ForegroundProperty, "Brush.TextPrimary");
@@ -131,22 +131,22 @@ public sealed partial class MarkdownFlowControl : RichTextBox
                 continue;
             }
 
-            // Headings (h2=20px, h3=16px per design/DESIGN.md)
+            // Headings (comfortable Markdown section spacing: 28 DIP top)
             if (line.StartsWith("### ", StringComparison.Ordinal))
             {
-                doc.Blocks.Add(BuildHeading(line[4..], 16, new Thickness(0, 16, 0, 6)));
+                doc.Blocks.Add(BuildHeading(line[4..], 16, new Thickness(0, 24, 0, 8)));
                 i++;
                 continue;
             }
             if (line.StartsWith("## ", StringComparison.Ordinal))
             {
-                doc.Blocks.Add(BuildHeading(line[3..], 20, new Thickness(0, 20, 0, 10)));
+                doc.Blocks.Add(BuildHeading(line[3..], 20, new Thickness(0, 28, 0, 12)));
                 i++;
                 continue;
             }
             if (line.StartsWith("# ", StringComparison.Ordinal))
             {
-                doc.Blocks.Add(BuildHeading(line[2..], 22, new Thickness(0, 20, 0, 10)));
+                doc.Blocks.Add(BuildHeading(line[2..], 22, new Thickness(0, 28, 0, 12)));
                 i++;
                 continue;
             }
@@ -165,19 +165,19 @@ public sealed partial class MarkdownFlowControl : RichTextBox
                 continue;
             }
 
-            // Unordered list
+            // Unordered list (10 DIP list item spacing, 16 DIP bottom spacing)
             if (IsBulletLine(line))
             {
                 var list = new List
                 {
                     MarkerStyle = TextMarkerStyle.Disc,
-                    Margin = new Thickness(18, 4, 0, 12),
+                    Margin = new Thickness(18, 4, 0, 16),
                     Padding = new Thickness(6, 0, 0, 0)
                 };
                 while (i < lines.Length && IsBulletLine(lines[i]))
                 {
                     var itemText = lines[i].TrimStart()[2..];
-                    var para = CreateBodyParagraph(new Thickness(0, 0, 0, 6));
+                    var para = CreateBodyParagraph(new Thickness(0, 0, 0, 10));
                     AppendFormattedInlines(para.Inlines, itemText);
                     list.ListItems.Add(new ListItem(para));
                     i++;
@@ -187,13 +187,13 @@ public sealed partial class MarkdownFlowControl : RichTextBox
                 continue;
             }
 
-            // Ordered list
+            // Ordered list (10 DIP list item spacing, 16 DIP bottom spacing)
             if (OrderedListRegex().IsMatch(line.TrimStart()))
             {
                 var list = new List
                 {
                     MarkerStyle = TextMarkerStyle.Decimal,
-                    Margin = new Thickness(20, 4, 0, 12),
+                    Margin = new Thickness(20, 4, 0, 16),
                     Padding = new Thickness(6, 0, 0, 0)
                 };
                 while (i < lines.Length)
@@ -204,7 +204,7 @@ public sealed partial class MarkdownFlowControl : RichTextBox
                         break;
                     }
 
-                    var para = CreateBodyParagraph(new Thickness(0, 0, 0, 6));
+                    var para = CreateBodyParagraph(new Thickness(0, 0, 0, 10));
                     AppendFormattedInlines(para.Inlines, match.Groups[1].Value);
                     list.ListItems.Add(new ListItem(para));
                     i++;
@@ -214,7 +214,7 @@ public sealed partial class MarkdownFlowControl : RichTextBox
                 continue;
             }
 
-            // Standard paragraph
+            // Standard paragraph (16 DIP paragraph spacing)
             var paragraphLines = new List<string>();
             while (i < lines.Length &&
                    !string.IsNullOrWhiteSpace(lines[i]) &&
@@ -228,7 +228,7 @@ public sealed partial class MarkdownFlowControl : RichTextBox
                 i++;
             }
 
-            var bodyPara = CreateBodyParagraph(new Thickness(0, 0, 0, 12));
+            var bodyPara = CreateBodyParagraph(new Thickness(0, 0, 0, 16));
             for (var pIdx = 0; pIdx < paragraphLines.Count; pIdx++)
             {
                 if (pIdx > 0)
@@ -309,7 +309,7 @@ public sealed partial class MarkdownFlowControl : RichTextBox
         var para = new Paragraph
         {
             Margin = margin,
-            LineHeight = 25
+            LineHeight = 27
         };
         para.SetResourceReference(TextElement.ForegroundProperty, "Brush.TextPrimary");
         return para;

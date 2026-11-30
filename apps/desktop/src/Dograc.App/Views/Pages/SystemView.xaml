@@ -3,7 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="{DynamicResource Brush.Canvas}">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="1200" HorizontalAlignment="Stretch" Margin="32,28,32,36">
+        <StackPanel MaxWidth="{StaticResource Shell.PageMaxWidth}"
+                    HorizontalAlignment="Stretch"
+                    Margin="{Binding DataContext.PageContentPadding, RelativeSource={RelativeSource AncestorType=Window}}">
             <!-- Header + Service Action Toolbar -->
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -16,7 +18,7 @@
                     <TextBlock Text="{Binding OperationSummary}"
                                Style="{StaticResource Text.Caption}"
                                FontSize="13"
-                               Margin="0,6,0,0" />
+                               Margin="0,8,0,0" />
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -26,27 +28,27 @@
                             Command="{Binding RefreshStatusesCommand}" />
                     <Button Style="{StaticResource Button.Primary}"
                             Content="서비스 시작"
-                            Margin="8,0,0,0"
+                            Margin="12,0,0,0"
                             IsEnabled="{Binding IsNotBusy}"
                             Command="{Binding StartAllCommand}" />
                     <Button Style="{StaticResource Button.Secondary}"
                             Content="관리 서비스 중지"
-                            Margin="8,0,0,0"
+                            Margin="12,0,0,0"
                             IsEnabled="{Binding IsNotBusy}"
                             Command="{Binding StopManagedCommand}" />
                     <Button Style="{StaticResource Button.Ghost}"
                             Content="환경 진단"
-                            Margin="6,0,0,0"
+                            Margin="8,0,0,0"
                             Command="{Binding OpenSetupWizardCommand}" />
                 </StackPanel>
             </Grid>
 
-            <!-- Flat Service Status Table -->
-            <StackPanel Margin="0,24,0,0">
+            <!-- Flat Service Status Table (40 DIP header, 56 DIP row height) -->
+            <StackPanel Margin="0,28,0,0">
                 <Border BorderBrush="{DynamicResource Brush.Border}"
                         BorderThickness="0,1,0,1"
-                        Height="36"
-                        Padding="8,0">
+                        Height="40"
+                        Padding="14,0">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="150" />
@@ -66,8 +68,8 @@
                         <DataTemplate>
                             <Border BorderBrush="{DynamicResource Brush.Border}"
                                     BorderThickness="0,0,0,1"
-                                    MinHeight="50"
-                                    Padding="8,10">
+                                    MinHeight="56"
+                                    Padding="14,12">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="150" />
@@ -124,8 +126,8 @@
                 </ItemsControl>
             </StackPanel>
 
-            <!-- Output Log & Diagnostics Toolbar -->
-            <Grid Margin="0,32,0,12">
+            <!-- Output Log & Diagnostics Toolbar (32 DIP top gap, 12 DIP control gap, 20 DIP panel padding, 19 DIP log line-height) -->
+            <Grid Margin="0,32,0,16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -141,7 +143,7 @@
                               ToolTip="서비스 필터" />
                     <ComboBox Width="110"
                               Height="34"
-                              Margin="6,0,0,0"
+                              Margin="12,0,0,0"
                               ItemsSource="{Binding LogLevelFilters}"
                               SelectedItem="{Binding SelectedLogLevelFilter}"
                               ToolTip="로그 레벨 필터" />
@@ -149,27 +151,27 @@
                              Width="170"
                              Height="34"
                              MinHeight="34"
-                             Margin="6,0,0,0"
+                             Margin="12,0,0,0"
                              Tag="로그 검색..."
                              Text="{Binding LogSearchQuery, UpdateSourceTrigger=PropertyChanged}" />
                     <Button Style="{StaticResource Button.Secondary}"
                             Height="34"
-                            Margin="8,0,0,0"
+                            Margin="12,0,0,0"
                             Content="복사"
                             Command="{Binding CopyLogsCommand}" />
                     <Button Style="{StaticResource Button.Secondary}"
                             Height="34"
-                            Margin="6,0,0,0"
+                            Margin="12,0,0,0"
                             Content="로그 파일"
                             Command="{Binding OpenLogFileCommand}" />
                     <Button Style="{StaticResource Button.Primary}"
                             Height="34"
-                            Margin="6,0,0,0"
+                            Margin="12,0,0,0"
                             Content="진단 보고서"
                             Command="{Binding ExportDiagnosticReportCommand}" />
                     <Button Style="{StaticResource Button.Ghost}"
                             Height="34"
-                            Margin="4,0,0,0"
+                            Margin="8,0,0,0"
                             Content="지우기"
                             Command="{Binding ClearLogsCommand}" />
                 </StackPanel>
@@ -179,8 +181,8 @@
                     BorderBrush="{DynamicResource Brush.Border}"
                     BorderThickness="1"
                     CornerRadius="8"
-                    Padding="14,12"
-                    Height="300">
+                    Padding="{StaticResource Padding.OutputPanel}"
+                    Height="320">
                 <TextBox Text="{Binding FilteredLogText, Mode=OneWay}"
                          IsReadOnly="True"
                          Background="Transparent"
@@ -188,6 +190,7 @@
                          Foreground="{DynamicResource Brush.TextPrimary}"
                          FontFamily="{StaticResource Font.Mono}"
                          FontSize="12"
+                         TextBlock.LineHeight="19"
                          TextWrapping="NoWrap"
                          VerticalScrollBarVisibility="Auto"
                          HorizontalScrollBarVisibility="Auto" />
